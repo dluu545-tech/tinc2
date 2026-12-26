@@ -1,0 +1,24 @@
+{
+  "grade": 8,
+  "activeExamId": "de-hk1-8-v1",
+  "importHistory": [],
+  "questions": [
+    {
+      "id": "T8-Q01",
+      "batchId": "sample",
+      "lesson": "Bài 1",
+      "type": "mcq",
+      "q": "Câu hỏi ôn tập mẫu Tin học 8?",
+      "opts": [
+        "Đáp án A",
+        "Đáp án B",
+        "Đáp án C",
+        "Đáp án D"
+      ],
+      "ans": 0,
+      "exp": "Đây là bộ đề mẫu để kiểm tra cấu trúc JSON.",
+      "difficulty": "easy",
+      "inActiveExam": true
+    }
+  ]
+}
