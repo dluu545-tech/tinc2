@@ -21,6 +21,8 @@ const el = {
   examIdInput: document.getElementById("examIdInput"),
   saveMetaBtn: document.getElementById("saveBankMetaBtn"),
   fileInput: document.getElementById("questionFileInput"),
+  dlExcelTplBtn: document.getElementById("dlExcelTplBtn"),
+  dlWordTplBtn: document.getElementById("dlWordTplBtn"),
   aiPromptInput: document.getElementById("aiRawInput"),
   aiEndpointInput: document.getElementById("aiProxyUrl"),
   aiImportBtn: document.getElementById("aiImportBtn"),
@@ -158,6 +160,68 @@ function renderQuestions() {
 el.gradeSelect?.addEventListener("change", (e) => loadBank(e.target.value));
 el.saveMetaBtn?.addEventListener("click", () => saveBank());
 
+// Tải mẫu Excel
+el.dlExcelTplBtn?.addEventListener("click", () => {
+  if (!window.XLSX) {
+    el.status.textContent = "Chưa tải được thư viện Excel (XLSX). Vui lòng kiểm tra mạng và tải lại trang.";
+    return;
+  }
+  const sampleRows = [
+    {
+      lesson: "Bài 1",
+      q: "Thiết bị nào sau đây là thiết bị vào?",
+      optA: "Màn hình",
+      optB: "Máy in",
+      optC: "Bàn phím",
+      optD: "Loa",
+      ans: "C",
+      exp: "Bàn phím dùng để nhập dữ liệu vào máy tính."
+    },
+    {
+      lesson: "Bài 2",
+      q: "Đơn vị nhỏ nhất để biểu diễn thông tin là gì?",
+      optA: "Byte",
+      optB: "Bit",
+      optC: "KB",
+      optD: "MB",
+      ans: "B",
+      exp: "Bit là đơn vị nhỏ nhất của thông tin."
+    }
+  ];
+  const wb = window.XLSX.utils.book_new();
+  const ws = window.XLSX.utils.json_to_sheet(sampleRows);
+  window.XLSX.utils.book_append_sheet(wb, ws, "MauDe");
+  window.XLSX.writeFile(wb, `mau-nap-de-tin-${state.grade}.xlsx`);
+  el.status.textContent = "Đã tải file mẫu Excel (.xlsx).";
+});
+
+// Tải mẫu Word (text chuẩn .txt / copy vào Word lưu thành .docx)
+el.dlWordTplBtn?.addEventListener("click", () => {
+  const sampleText = [
+    "Câu 1: Thiết bị nào sau đây là thiết bị vào?",
+    "A. Màn hình",
+    "B. Máy in",
+    "C. Bàn phím",
+    "D. Loa",
+    "Đáp án: C",
+    "Giải thích: Bàn phím dùng để nhập dữ liệu vào máy tính.",
+    "",
+    "Câu 2: Đơn vị nhỏ nhất để biểu diễn thông tin là gì?",
+    "A. Byte",
+    "B. Bit",
+    "C. KB",
+    "D. MB",
+    "Đáp án: B",
+    "Giải thích: Bit là đơn vị nhỏ nhất của thông tin."
+  ].join("\n");
+  const blob = new Blob(["\uFEFF" + sampleText], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `mau-nap-de-word-tin-${state.grade}.txt`;
+  a.click();
+  el.status.textContent = "Đã tải mẫu Word (.txt). Anh copy vào Word rồi lưu thành .docx để nạp.";
+});
+
 el.fileInput?.addEventListener("change", async (e) => {
   const file = e.target.files?.[0];
   if (!file) return;
@@ -170,12 +234,20 @@ el.fileInput?.addEventListener("change", async (e) => {
   let imported = [];
   let source = "file";
 
-  if (file.name.endsWith(".docx") && window.mammoth) {
+  if (file.name.endsWith(".docx")) {
+    if (!window.mammoth) {
+      el.status.textContent = "Chưa tải được thư viện Word (mammoth). Vui lòng kiểm tra mạng và tải lại trang.";
+      return;
+    }
     source = "word";
     const buf = await file.arrayBuffer();
     const res = await window.mammoth.extractRawText({ arrayBuffer: buf });
     imported = parseDocxTextToQuestions(res.value || "", batchId);
-  } else if ((file.name.endsWith(".xlsx") || file.name.endsWith(".xls") || file.name.endsWith(".csv")) && window.XLSX) {
+  } else if (file.name.endsWith(".xlsx") || file.name.endsWith(".xls") || file.name.endsWith(".csv")) {
+    if (!window.XLSX) {
+      el.status.textContent = "Chưa tải được thư viện Excel (XLSX). Vui lòng kiểm tra mạng và tải lại trang.";
+      return;
+    }
     source = "excel";
     const buf = await file.arrayBuffer();
     const wb = window.XLSX.read(buf, { type: "array" });
@@ -281,7 +353,10 @@ el.exportBankJsonBtn?.addEventListener("click", () => {
 });
 
 el.exportBankXlsxBtn?.addEventListener("click", () => {
-  if (!window.XLSX) return;
+  if (!window.XLSX) {
+    el.status.textContent = "Chưa tải được thư viện Excel (XLSX). Vui lòng kiểm tra mạng và tải lại trang.";
+    return;
+  }
   const rows = state.questions.map((q) => ({
     id: q.id, lesson: q.lesson, q: q.q,
     optA: q.opts[0] || "", optB: q.opts[1] || "", optC: q.opts[2] || "", optD: q.opts[3] || "",
@@ -291,4 +366,5 @@ el.exportBankXlsxBtn?.addEventListener("click", () => {
   const ws = window.XLSX.utils.json_to_sheet(rows);
   window.XLSX.utils.book_append_sheet(wb, ws, "Questions");
   window.XLSX.writeFile(wb, `bank-grade-${state.grade}.xlsx`);
+  el.status.textContent = `Đã xuất file bank-grade-${state.grade}.xlsx.`;
 });
