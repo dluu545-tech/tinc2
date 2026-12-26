@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kho trò chơi tương tác - tinc2</title>
+  <style>
+    body { margin:0; font-family:system-ui,sans-serif; background:#f4f7fb; color:#0f172a; }
+    .wrap { max-width:980px; margin:24px auto; padding:0 16px; }
+    .card { background:#fff; border:1px solid #dce3ee; border-radius:14px; padding:20px; margin-bottom:16px; }
+    button { padding:10px 14px; border:0; border-radius:10px; background:#1d4ed8; color:#fff; font-weight:600; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card" style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 style="margin:0;">Kho trò chơi tương tác</h2>
+      <a href="../../index.html">← Trang chủ</a>
+    </section>
+    <section class="card">
+      <p>Khung sân trường sẵn sàng gắn các module trò chơi độc lập trong <code>modules/playground/games/</code>.</p>
+      <button id="demoGameBtn" type="button">Chạy thử GameEngine</button>
+      <pre id="out" style="background:#0f172a;color:#e2e8f0;padding:12px;border-radius:10px;margin-top:12px;"></pre>
+    </section>
+  </div>
+  <script type="module">
+    import { GameEngine } from "./game-engine.js";
+    const out = document.getElementById("out");
+    document.getElementById("demoGameBtn").addEventListener("click", () => {
+      const engine = new GameEngine({
+        gameId: "sample-01",
+        gameTitle: "Lượt chơi mẫu",
+        totalQuestions: 2,
+        onFinish: (summary) => { out.textContent = JSON.stringify(summary, null, 2); }
+      });
+      engine.start();
+      engine.recordAnswer({ questionId: "q1", isCorrect: true, points: 10 });
+      engine.recordAnswer({ questionId: "q2", isCorrect: false, points: 10 });
+    });
+  </script>
+</body>
+</html>

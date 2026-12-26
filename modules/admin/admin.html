@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin - Quản lý học sinh &amp; Kho đề</title>
+  <style>
+    :root { --bg:#f5f7fb; --card:#fff; --line:#dde3ec; --primary:#1d4ed8; --danger:#dc2626; --text:#0f172a; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width:1100px; margin:24px auto; padding:0 16px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px; margin-bottom:16px; }
+    .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    input, select, button { padding:9px 12px; border-radius:8px; border:1px solid var(--line); font-size:14px; }
+    button { cursor:pointer; background:var(--primary); color:#fff; border:none; font-weight:600; }
+    button.secondary { background:#e2e8f0; color:var(--text); }
+    button.danger { background:var(--danger); }
+    table { width:100%; border-collapse:collapse; margin-top:12px; font-size:14px; }
+    th, td { border-bottom:1px solid var(--line); padding:8px; text-align:left; }
+    .hidden { display:none; }
+    .status { font-size:13px; color:#475569; margin-top:8px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section id="loginCard" class="card">
+      <h2>Đăng nhập Admin / Giáo viên</h2>
+      <form id="loginForm" class="row">
+        <input id="emailInput" type="email" placeholder="Email Firebase" required />
+        <input id="passwordInput" type="password" placeholder="Mật khẩu" required />
+        <button type="submit">Đăng nhập</button>
+      </form>
+      <div id="authStatus" class="status">Chưa đăng nhập.</div>
+    </section>
+
+    <main id="adminPanel" class="hidden">
+      <section class="card row" style="justify-content:space-between;">
+        <div>
+          <strong>Quản lý học sinh theo khối</strong>
+          <div id="adminUser" class="status"></div>
+        </div>
+        <div class="row">
+          <a href="../../index.html">Trang chủ</a>
+          <button id="logoutBtn" class="secondary" type="button">Đăng xuất</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="row">
+          <select id="gradeSelect">
+            <option value="8">Khối 8</option>
+            <option value="9">Khối 9</option>
+          </select>
+          <select id="classFilter"><option value="">Tất cả lớp</option></select>
+          <input id="searchInput" type="text" placeholder="Tìm họ tên..." />
+          <label class="row" style="gap:6px;">
+            <input id="csvInput" type="file" accept=".csv,.json" />
+            <span>Nạp CSV/JSON</span>
+          </label>
+          <button id="exportJsonBtn" class="secondary" type="button">Xuất JSON</button>
+        </div>
+
+        <form id="addStudentForm" class="row" style="margin-top:12px;">
+          <input id="newClass" type="text" placeholder="Lớp (VD: 9A1)" required style="width:120px;" />
+          <input id="newStt" type="number" placeholder="STT" min="1" required style="width:80px;" />
+          <input id="newName" type="text" placeholder="Họ và tên" required style="min-width:220px;" />
+          <input id="newDob" type="text" placeholder="Ngày sinh (dd/mm/yyyy)" style="width:170px;" />
+          <button type="submit">Thêm HS</button>
+        </form>
+
+        <div class="row" style="margin-top:12px;">
+          <button id="bulkDeleteBtn" class="danger" type="button">Xóa mục đã chọn</button>
+          <input id="bulkClassInput" type="text" placeholder="Lớp mới (VD: 9A2)" style="width:150px;" />
+          <button id="bulkMoveBtn" class="secondary" type="button">Chuyển lớp đã chọn</button>
+          <span id="selectedCount" class="status">Đã chọn: 0</span>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th><input id="selectAllChk" type="checkbox" /></th>
+              <th>Lớp</th>
+              <th>STT</th>
+              <th>Họ và tên</th>
+              <th>Ngày sinh</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="studentTbody"></tbody>
+        </table>
+        <div id="tableStatus" class="status"></div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="./students-manager.js"></script>
+</body>
+</html>

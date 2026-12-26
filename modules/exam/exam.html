@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiểm tra thử - Tin học THCS</title>
+  <style>
+    body { margin:0; font-family:system-ui,sans-serif; background:#f4f7fb; color:#0f172a; }
+    .wrap { max-width:860px; margin:24px auto; padding:0 16px; }
+    .card { background:#fff; border:1px solid #dce3ee; border-radius:14px; padding:20px; margin-bottom:16px; }
+    .banner { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; padding:12px 14px; border-radius:10px; margin-bottom:12px; display:none; }
+    button { padding:10px 16px; border:0; border-radius:10px; background:#1d4ed8; color:#fff; font-weight:600; cursor:pointer; }
+    button.sec { background:#e2e8f0; color:#0f172a; }
+    select { padding:9px 12px; border-radius:8px; border:1px solid #cbd5e1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="warnBanner" class="banner"></div>
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+        <h2 style="margin:0;">Kiểm tra thử toàn màn hình</h2>
+        <a href="../../index.html">← Trang chủ</a>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+        <select id="gradeSelect">
+          <option value="8">Khối 8</option>
+          <option value="9">Khối 9</option>
+        </select>
+        <button id="startExamBtn" type="button">Bắt đầu kiểm tra thử</button>
+        <button id="reEnterBtn" class="sec" type="button" style="display:none;">Quay lại toàn màn hình</button>
+        <button id="submitExamBtn" class="sec" type="button" style="display:none;">Nộp bài</button>
+      </div>
+      <p id="examStatus" style="color:#475569;margin-top:12px;">Sẵn sàng tải bộ đề từ <code>data/grades/</code>.</p>
+    </section>
+    <section id="questionBox" class="card" style="display:none;"></section>
+  </div>
+  <script type="module">
+    import { APP_CONFIG } from "../../config/app-config.js";
+    import { ProctorFullscreen } from "../../core/proctor-fullscreen.js";
+
+    const gradeSelect = document.getElementById("gradeSelect");
+    const startBtn = document.getElementById("startExamBtn");
+    const reEnterBtn = document.getElementById("reEnterBtn");
+    const submitBtn = document.getElementById("submitExamBtn");
+    const warnBanner = document.getElementById("warnBanner");
+    const examStatus = document.getElementById("examStatus");
+    const questionBox = document.getElementById("questionBox");
+
+    let questions = [];
+    let answers = {};
+    let startedAt = 0;
+
+    const proctor = new ProctorFullscreen({
+      maxExits: APP_CONFIG.maxFullscreenExits,
+      onViolation: ({ reason, exitCount, maxExits }) => {
+        warnBanner.style.display = "block";
+        warnBanner.textContent = `Cảnh báo (${exitCount}/${maxExits}): ${reason}.`;
+        reEnterBtn.style.display = "inline-block";
+      },
+      onAutoSubmit: (exitCount) => finishExam(true, exitCount)
+    });
+
+    async function loadBank(grade) {
+      const res = await fetch(`../../data/grades/${grade}/bank.json?v=${APP_CONFIG.dataVersion}`);
+      const data = await res.json();
+      questions = data.questions || [];
+      answers = {};
+      examStatus.textContent = `Đã nạp ${questions.length} câu hỏi Khối ${grade}.`;
+    }
+
+    function renderQuestions() {
+      questionBox.style.display = "block";
+      questionBox.innerHTML = questions.map((q, idx) => `
+        <div style="margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #e2e8f0;">
+          <div><strong>Câu ${idx + 1}:</strong> ${q.q}</div>
+          ${(q.opts || []).map((opt, oi) => `
+            <label style="display:block;margin-top:6px;cursor:pointer;">
+              <input type="radio" name="q_${q.id}" value="${oi}" ${answers[q.id] === oi ? "checked" : ""} />
+              ${opt}
+            </label>
+          `).join("")}
+        </div>
+      `).join("");
+
+      questionBox.querySelectorAll("input[type=radio]").forEach((inp) => {
+        inp.addEventListener("change", () => {
+          const qid = inp.name.replace("q_", "");
+          answers[qid] = Number(inp.value);
+        });
+      });
+    }
+
+    async function finishExam(autoSubmitted = false, exitCount = proctor.exitCount) {
+      proctor.stop();
+      const durationSec = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+      let correct = 0;
+      questions.forEach((q) => { if (answers[q.id] === q.ans) correct += 1; });
+      const total = questions.length || 1;
+      const score = Number(((correct / total) * 10).toFixed(2));
+      examStatus.textContent = `${autoSubmitted ? "Tự động nộp bài do vi phạm. " : ""}Điểm: ${score}/10 (${correct}/${total} câu, thoát màn hình: ${exitCount}, thời gian: ${durationSec}s).`;
+      startBtn.style.display = "inline-block";
+      submitBtn.style.display = "none";
+      reEnterBtn.style.display = "none";
+    }
+
+    gradeSelect.addEventListener("change", () => loadBank(gradeSelect.value));
+    startBtn.addEventListener("click", async () => {
+      await loadBank(gradeSelect.value);
+      startedAt = Date.now();
+      warnBanner.style.display = "none";
+      startBtn.style.display = "none";
+      submitBtn.style.display = "inline-block";
+      renderQuestions();
+      await proctor.start();
+    });
+    reEnterBtn.addEventListener("click", () => proctor.reEnterFullscreen());
+    submitBtn.addEventListener("click", () => finishExam(false, proctor.exitCount));
+
+    loadBank(gradeSelect.value);
+  </script>
+</body>
+</html>
