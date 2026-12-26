@@ -90,6 +90,39 @@
         </table>
         <div id="tableStatus" class="status"></div>
       </section>
+    <section id="questionBankCard" class="card hidden">
+        <h3>Kho đề &amp; Lịch sử nạp (Excel / Word / AI)</h3>
+        <div class="row">
+          <input id="examIdInput" type="text" placeholder="Mã đề đang dùng" style="min-width:180px;" />
+          <button id="saveBankMetaBtn" class="secondary" type="button">Lưu đề đang dùng</button>
+          <input id="questionFileInput" type="file" accept=".xlsx,.xls,.csv,.docx,.json" />
+          <button id="exportBankJsonBtn" class="secondary" type="button">Xuất JSON</button>
+          <button id="exportBankXlsxBtn" class="secondary" type="button">Xuất Excel</button>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <input id="aiProxyUrl" type="url" placeholder="URL endpoint AI (tùy chọn)" style="min-width:260px;" />
+          <input id="aiRawInput" type="text" placeholder="Dán đoạn đề thô để nạp qua AI..." style="flex:1;min-width:220px;" />
+          <button id="aiImportBtn" type="button">Nạp bằng AI</button>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <button id="bulkAddActiveBtn" class="secondary" type="button">Đưa mục chọn vào đề</button>
+          <button id="bulkRemoveActiveBtn" class="secondary" type="button">Gỡ khỏi đề</button>
+          <button id="bulkDeleteQBtn" class="danger" type="button">Xóa câu đã chọn</button>
+        </div>
+        <div id="importHistoryBox" class="status"></div>
+        <table>
+          <thead>
+            <tr>
+              <th></th><th>Mã</th><th>Câu hỏi (sửa trực tiếp)</th><th>Đáp án</th><th>Trong đề</th><th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="questionTbody"></tbody>
+        </table>
+        <div id="bankStatus" class="status"></div>
+      </section>
+      <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+      <script type="module" src="./question-bank.js"></script>
     </main>
   </div>
   <script type="module" src="./students-manager.js"></script>
