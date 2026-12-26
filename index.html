@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cổng Ôn Tập Tin học THCS - tinc2</title>
+  <style>
+    :root { --bg:#f4f7fb; --card:#fff; --line:#dce3ee; --primary:#1d4ed8; --text:#0f172a; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
+    .wrap { max-width:980px; margin:32px auto; padding:0 16px; }
+    .hero { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:24px; margin-bottom:20px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; }
+    .btn { display:inline-block; text-align:center; text-decoration:none; background:var(--primary); color:#fff; padding:10px 14px; border-radius:10px; font-weight:600; }
+    .btn.sec { background:#e2e8f0; color:var(--text); }
+    .muted { color:#475569; font-size:14px; line-height:1.5; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1 style="margin:0 0 8px;">Cổng Ôn Tập Tin học THCS (Khối 8 &amp; 9)</h1>
+      <p class="muted" style="margin:0;">Chọn phân hệ làm bài kiểm tra thử, khu vực trò chơi tương tác, hoặc khu vực quản trị dành cho giáo viên/admin.</p>
+    </section>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <h3>Kiểm tra thử &amp; Ôn tập</h3>
+          <p class="muted">Chọn khối, lớp, học sinh; hỗ trợ chế độ toàn màn hình và đếm số lần thoát màn hình.</p>
+        </div>
+        <a class="btn" href="./modules/exam/exam.html">Vào làm bài</a>
+      </div>
+      <div class="card">
+        <div>
+          <h3>Kho trò chơi tương tác</h3>
+          <p class="muted">Khu vực sân trường ôn tập với khung tính điểm, huy hiệu và đồng bộ kết quả.</p>
+        </div>
+        <a class="btn" href="./modules/playground/playground.html">Mở sân trường</a>
+      </div>
+      <div class="card">
+        <div>
+          <h3>Quản trị (Admin / GV)</h3>
+          <p class="muted">Đăng nhập Firebase để quản lý danh sách học sinh theo khối và kho đề.</p>
+        </div>
+        <a class="btn sec" href="./modules/admin/admin.html">Mở trang Admin</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
